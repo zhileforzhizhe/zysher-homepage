@@ -279,6 +279,30 @@ ready(function () {
     }
   } catch (e) { /* 忽略 */ }
 
+  /* ---------- 首屏句子：逐字打出 ---------- */
+  try {
+    var heroLine = document.querySelector('.hero-line');
+    if (heroLine && !reduceMotion) {
+      var fullLine = heroLine.textContent.trim();
+      var caret = document.createElement('span');
+      caret.className = 'tw-caret';
+      heroLine.textContent = '';
+      heroLine.appendChild(caret);
+      var li = 0;
+      var typeLine = function () {
+        if (li <= fullLine.length) {
+          heroLine.textContent = fullLine.slice(0, li);
+          heroLine.appendChild(caret);
+          li += 1;
+          setTimeout(typeLine, 95);
+        } else if (caret.parentNode) {
+          setTimeout(function () { caret.remove(); }, 2000);
+        }
+      };
+      setTimeout(typeLine, 900);
+    }
+  } catch (e) { /* 忽略 */ }
+
   /* ---------- 限高容器：超出才出现展开按钮，内容少时自动隐藏 ---------- */
   try {
     document.querySelectorAll('.clip[data-clip]').forEach(function (clip) {
