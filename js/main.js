@@ -39,7 +39,7 @@ ready(function () {
     if (toTop) toTop.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
   } catch (e) { /* 忽略 */ }
 
-  /* ---------- 粒子背景：软光尘埃，双层景深，鼠标/触摸推斥连线，滚动漂移 ---------- */
+  /* ---------- 粒子背景：清晰实心尘埃，双层景深，鼠标/触摸推斥连线，滚动漂移 ---------- */
   try {
     var cv = document.getElementById('fx');
     if (cv && !reduceMotion) {
@@ -48,17 +48,6 @@ ready(function () {
       var W, H, dots = [];
       var mx = -9000, my = -9000;
       var lastScrollY = scrollY;
-
-      /* 软边光点贴图（比实心圆更轻盈） */
-      var sp = document.createElement('canvas');
-      sp.width = sp.height = 48;
-      var sctx = sp.getContext('2d');
-      var grad = sctx.createRadialGradient(24, 24, 0, 24, 24, 24);
-      grad.addColorStop(0, 'rgba(26,26,26,1)');
-      grad.addColorStop(0.45, 'rgba(26,26,26,.55)');
-      grad.addColorStop(1, 'rgba(26,26,26,0)');
-      sctx.fillStyle = grad;
-      sctx.fillRect(0, 0, 48, 48);
 
       function resize() {
         W = innerWidth; H = innerHeight;
@@ -73,9 +62,9 @@ ready(function () {
             x: Math.random() * W, y: Math.random() * H,
             vx: (Math.random() - 0.5) * 0.18,
             vy: (Math.random() - 0.5) * 0.18,
-            r: near ? 2.1 + Math.random() * 2.4 : 1 + Math.random() * 1.5,
+            r: near ? 1.3 + Math.random() * 1.4 : 0.8 + Math.random() * 0.9,
             z: near ? 1 : 0.42,
-            a: near ? 0.15 + Math.random() * 0.18 : 0.06 + Math.random() * 0.09,
+            a: near ? 0.22 + Math.random() * 0.24 : 0.12 + Math.random() * 0.12,
             ph: Math.random() * 6.28,
             sp: 0.4 + Math.random() * 0.8
           });
@@ -158,9 +147,11 @@ ready(function () {
           if (d.y < -20) d.y = H + 20;
           if (d.y > H + 20) d.y = -20;
           var breathe = 0.72 + 0.28 * Math.sin(t * d.sp + d.ph);
-          var s = d.r * 6;
           ctx.globalAlpha = d.a * breathe;
-          ctx.drawImage(sp, d.x - s / 2, d.y - s / 2, s, s);
+          ctx.fillStyle = '#1A1A1A';
+          ctx.beginPath();
+          ctx.arc(d.x, d.y, d.r, 0, 6.2832);
+          ctx.fill();
         }
         ctx.globalAlpha = 1;
         requestAnimationFrame(tick);
