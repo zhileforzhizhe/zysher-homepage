@@ -325,15 +325,10 @@ ready(function () {
         clip.classList.toggle('clipped', over && !clip.classList.contains('open'));
       }
 
+      clip._refresh = refresh;
+
       btn.addEventListener('click', function () {
-        if (clip.classList.contains('open')) {
-          clip.classList.remove('open');
-          clip.style.maxHeight = maxH + 'px';
-        } else {
-          clip.classList.add('open');
-          clip.style.maxHeight = (clip.scrollHeight + 40) + 'px';
-        }
-        refresh();
+        toggleClip(clip);
       });
 
       /* 内容尺寸变化（留言组件加载/长高）时自动重新判断 */
@@ -343,6 +338,49 @@ ready(function () {
       refresh();
       setTimeout(refresh, 1500);
       setTimeout(refresh, 4000);
+    });
+
+    /* 悬浮收起按钮：只要有板块处于展开状态就常驻屏幕下方，随时可收回 */
+    var pill = document.createElement('button');
+    pill.type = 'button';
+    pill.className = 'collapse-pill';
+    pill.setAttribute('aria-label', '收起');
+    pill.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>收起';
+    document.body.appendChild(pill);
+
+    function syncPill() {
+      pill.classList.toggle('show', !!document.querySelector('.clip.open'));
+    }
+
+    function toggleClip(clip) {
+      if (clip.classList.contains('open')) {
+        clip.classList.remove('open');
+        clip.style.maxHeight = (parseFloat(clip.getAttribute('data-clip')) || 300) + 'px';
+      } else {
+        /* 同时只展开一个，悬浮按钮才有唯一指向 */
+        document.querySelectorAll('.clip.open').forEach(function (o) {
+          o.classList.remove('open');
+          o.style.maxHeight = (parseFloat(o.getAttribute('data-clip')) || 300) + 'px';
+          if (o._refresh) o._refresh();
+        });
+        clip.classList.add('open');
+        clip.style.maxHeight = (clip.scrollHeight + 40) + 'px';
+      }
+      if (clip._refresh) clip._refresh();
+      syncPill();
+    }
+
+    pill.addEventListener('click', function () {
+      var cur = document.querySelector('.clip.open');
+      if (cur) {
+        /* 收回后滚回该板块开头，视线不至于悬在半空 */
+        var top = cur.getBoundingClientRect().top + scrollY - 96;
+        cur.classList.remove('open');
+        cur.style.maxHeight = (parseFloat(cur.getAttribute('data-clip')) || 300) + 'px';
+        if (cur._refresh) cur._refresh();
+        scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
+      }
+      syncPill();
     });
   } catch (e) { /* 忽略 */ }
 

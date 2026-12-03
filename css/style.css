@@ -335,6 +335,23 @@ img { display: block; }
 }
 .clip-toggle:hover { border-color: var(--ink); color: var(--ink); }
 
+/* 展开期间常驻的悬浮收起按钮 */
+.collapse-pill {
+  position: fixed; left: 50%; bottom: 26px; z-index: 880;
+  transform: translateX(-50%) translateY(16px);
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 11px 22px;
+  background: var(--ink); color: var(--bg);
+  border: 1px solid var(--ink); border-radius: 999px;
+  font-family: var(--mono); font-size: 13px; letter-spacing: .1em;
+  cursor: pointer;
+  opacity: 0; pointer-events: none;
+  box-shadow: 0 10px 30px rgba(26, 26, 26, .18);
+  transition: opacity .3s, transform .3s cubic-bezier(.2,.7,.2,1), background .25s;
+}
+.collapse-pill.show { opacity: 1; pointer-events: auto; transform: translateX(-50%); }
+.collapse-pill:hover { background: #000; transform: translateX(-50%) translateY(-2px); }
+
 .giscus-wrap { min-height: 100px; }
 
 /* ================= 联系 ================= */
@@ -409,5 +426,6 @@ footer p {
   .hero-inner > *, .scroll-down { opacity: 1; animation: none; }
   .title .ltr { transition: none; }
   .clip { transition: none; }
+  .collapse-pill { transition: none; }
   .tw-caret { display: none; }
 }
