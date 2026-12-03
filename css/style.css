@@ -424,8 +424,12 @@ footer { border-top: 1px solid var(--line); }
 footer p {
   max-width: 780px; margin: 0 auto; padding: 26px 24px;
   font-family: var(--mono); font-size: 12.5px; color: var(--faint);
-  display: flex; justify-content: space-between; gap: 12px;
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 16px;
 }
+.foot-stats { display: inline-flex; align-items: baseline; gap: 10px; }
+.foot-sep { color: var(--line); }
+#busuanzi_container_site_uv { display: none; }
+#busuanzi_container_site_uv.visible { display: inline; }
 #totop {
   position: fixed; right: 24px; bottom: 24px; z-index: 890;
   width: 42px; height: 42px; border-radius: 50%;

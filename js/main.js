@@ -39,6 +39,24 @@ ready(function () {
     if (toTop) toTop.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
   } catch (e) { /* 忽略 */ }
 
+  /* ---------- 页脚：运行时间 ---------- */
+  try {
+    var rtEl = document.getElementById('run-time');
+    if (rtEl) {
+      var startAt = new Date('2026-12-03T12:48:00+08:00').getTime();
+      var padNum = function (n) { return n < 10 ? '0' + n : '' + n; };
+      var tickRT = function () {
+        var s = Math.max(0, Math.floor((Date.now() - startAt) / 1000));
+        var d = Math.floor(s / 86400);
+        var h = Math.floor((s % 86400) / 3600);
+        var m = Math.floor((s % 3600) / 60);
+        rtEl.textContent = '已运行 ' + d + ' 天 ' + h + ' 小时 ' + padNum(m) + ' 分';
+      };
+      tickRT();
+      setInterval(tickRT, 30000);
+    }
+  } catch (e) { /* 忽略 */ }
+
   /* ---------- 深浅色切换 ---------- */
   try {
     var rootEl = document.documentElement;
@@ -112,7 +130,7 @@ ready(function () {
             vy: (Math.random() - 0.5) * 0.18,
             r: near ? 1.3 + Math.random() * 1.4 : 0.8 + Math.random() * 0.9,
             z: near ? 1 : 0.42,
-            a: near ? 0.22 + Math.random() * 0.24 : 0.12 + Math.random() * 0.12,
+            a: near ? 0.44 + Math.random() * 0.3 : 0.24 + Math.random() * 0.18,
             ph: Math.random() * 6.28,
             sp: 0.4 + Math.random() * 0.8
           });
@@ -161,7 +179,7 @@ ready(function () {
             dx = d.x - d2.x; dy = d.y - d2.y;
             dist = dx * dx + dy * dy;
             if (dist < 11000) {
-              ctx.globalAlpha = (1 - dist / 11000) * 0.07;
+              ctx.globalAlpha = (1 - dist / 11000) * 0.1;
               ctx.strokeStyle = inkColor;
               ctx.lineWidth = 1;
               ctx.beginPath();
@@ -178,7 +196,7 @@ ready(function () {
           dist = dx * dx + dy * dy;
           if (dist < 15000) {
             dd = Math.sqrt(dist) || 1;
-            ctx.globalAlpha = (1 - dd / 122) * 0.13 * d.z;
+            ctx.globalAlpha = (1 - dd / 122) * 0.17 * d.z;
             ctx.strokeStyle = inkColor;
             ctx.lineWidth = 1;
             ctx.beginPath();
