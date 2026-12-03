@@ -2,6 +2,8 @@
 function ready(fn) { document.readyState !== 'loading' ? fn() : document.addEventListener('DOMContentLoaded', fn); }
 
 ready(function () {
+  var finePointer = matchMedia('(pointer: fine)').matches;
+  var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ---------- 导航 ---------- */
   try {
@@ -37,13 +39,13 @@ ready(function () {
     if (toTop) toTop.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
   } catch (e) { /* 忽略 */ }
 
-  /* ---------- 粒子（黑白尘埃，克制） ---------- */
+  /* ---------- 交互粒子（鼠标推开 + 光标连线） ---------- */
   try {
-    var reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
     var cv = document.getElementById('fx');
     if (cv && !reduceMotion) {
       var ctx = cv.getContext('2d');
       var W, H, dots = [];
+      var mx = -9999, my = -9999;
 
       function resize() {
         W = cv.width = innerWidth;
@@ -62,10 +64,14 @@ ready(function () {
         }
       }
 
+      addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
+      addEventListener('mouseleave', function () { mx = -9999; my = -9999; });
+
+      var R = 130, R2 = R * R;
       function tick() {
         ctx.clearRect(0, 0, W, H);
         var i, j, d, a, b, dx, dy, dist;
-        /* 连线 */
+        /* 粒子间连线 */
         for (i = 0; i < dots.length; i++) {
           for (j = i + 1; j < dots.length; j++) {
             a = dots[i]; b = dots[j];
@@ -81,9 +87,32 @@ ready(function () {
             }
           }
         }
-        /* 粒子 */
+        /* 光标与附近粒子连线 */
         for (i = 0; i < dots.length; i++) {
           d = dots[i];
+          dx = d.x - mx; dy = d.y - my;
+          dist = dx * dx + dy * dy;
+          if (dist < 12100) {
+            var dd = Math.sqrt(dist) || 1;
+            ctx.globalAlpha = (1 - dd / 110) * 0.10;
+            ctx.strokeStyle = '#1A1A1A';
+            ctx.beginPath();
+            ctx.moveTo(d.x, d.y);
+            ctx.lineTo(mx, my);
+            ctx.stroke();
+          }
+        }
+        /* 更新并绘制粒子（被鼠标推开） */
+        for (i = 0; i < dots.length; i++) {
+          d = dots[i];
+          dx = d.x - mx; dy = d.y - my;
+          dist = dx * dx + dy * dy;
+          if (dist < R2 && dist > 0.01) {
+            var dd2 = Math.sqrt(dist);
+            var force = (1 - dd2 / R) * 0.5;
+            d.x += (dx / dd2) * force;
+            d.y += (dy / dd2) * force;
+          }
           d.x += d.vx; d.y += d.vy;
           if (d.x < -8) d.x = W + 8;
           if (d.x > W + 8) d.x = -8;
@@ -102,6 +131,109 @@ ready(function () {
       resize();
       addEventListener('resize', resize);
       requestAnimationFrame(tick);
+    }
+  } catch (e) { /* 忽略 */ }
+
+  /* ---------- 光标光圈（difference 反色） ---------- */
+  try {
+    var ring = document.querySelector('.cursor-ring');
+    if (ring && finePointer && !reduceMotion) {
+      var rx = innerWidth / 2, ry = innerHeight / 2, cx = rx, cy = ry;
+      addEventListener('mousemove', function (e) {
+        cx = e.clientX; cy = e.clientY;
+        ring.classList.add('on');
+      }, { passive: true });
+      (function ringLoop() {
+        rx += (cx - rx) * 0.18;
+        ry += (cy - ry) * 0.18;
+        var half = ring.offsetWidth / 2;
+        ring.style.transform = 'translate(' + (rx - half) + 'px, ' + (ry - half) + 'px)';
+        requestAnimationFrame(ringLoop);
+      })();
+      /* 悬停可交互元素时放大反色 */
+      document.querySelectorAll('a, button, .work-card').forEach(function (el) {
+        el.addEventListener('mouseenter', function () { ring.classList.add('big'); });
+        el.addEventListener('mouseleave', function () { ring.classList.remove('big'); });
+      });
+    }
+  } catch (e) { /* 忽略 */ }
+
+  /* ---------- 首屏标题字母视差（跟随鼠标） ---------- */
+  try {
+    var letters = document.querySelectorAll('.title .ltr');
+    if (letters.length && finePointer && !reduceMotion) {
+      var nx = 0, ny = 0;
+      addEventListener('mousemove', function (e) {
+        nx = e.clientX / innerWidth - 0.5;
+        ny = e.clientY / innerHeight - 0.5;
+      }, { passive: true });
+      (function letterLoop() {
+        for (var i = 0; i < letters.length; i++) {
+          var el = letters[i];
+          var d = parseFloat(el.getAttribute('data-d')) || 1;
+          var tx = nx * d * 7;
+          var ty = ny * d * 5;
+          var m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(el.style.transform || '');
+          var ox = m ? parseFloat(m[1]) : 0;
+          var oy = m ? parseFloat(m[2]) : 0;
+          el.style.transform = 'translate(' + (ox + (tx - ox) * 0.08) + 'px, ' + (oy + (ty - oy) * 0.08) + 'px)';
+        }
+        requestAnimationFrame(letterLoop);
+      })();
+    }
+  } catch (e) { /* 忽略 */ }
+
+  /* ---------- 作品卡 3D 倾斜 + 高光跟随 ---------- */
+  try {
+    if (finePointer && !reduceMotion) {
+      document.querySelectorAll('.work-card').forEach(function (card) {
+        card.addEventListener('mousemove', function (e) {
+          var r = card.getBoundingClientRect();
+          var px = (e.clientX - r.left) / r.width - 0.5;
+          var py = (e.clientY - r.top) / r.height - 0.5;
+          card.style.transition = 'border-color .3s, box-shadow .3s';
+          card.style.transform = 'perspective(750px) rotateX(' + (-py * 7) + 'deg) rotateY(' + (px * 9) + 'deg) translateY(-4px)';
+          card.style.setProperty('--mx', ((px + 0.5) * 100) + '%');
+          card.style.setProperty('--my', ((py + 0.5) * 100) + '%');
+        });
+        card.addEventListener('mouseleave', function () {
+          card.style.transition = 'transform .5s cubic-bezier(.2,.7,.2,1), border-color .3s, box-shadow .3s';
+          card.style.transform = '';
+        });
+      });
+    }
+  } catch (e) { /* 忽略 */ }
+
+  /* ---------- 磁吸按钮 ---------- */
+  try {
+    if (finePointer && !reduceMotion) {
+      document.querySelectorAll('.magnetic').forEach(function (btn) {
+        btn.addEventListener('mousemove', function (e) {
+          var r = btn.getBoundingClientRect();
+          var x = e.clientX - r.left - r.width / 2;
+          var y = e.clientY - r.top - r.height / 2;
+          btn.style.transform = 'translate(' + (x * 0.18) + 'px, ' + (y * 0.28) + 'px)';
+        });
+        btn.addEventListener('mouseleave', function () {
+          btn.style.transition = 'transform .4s cubic-bezier(.2,.7,.2,1)';
+          btn.style.transform = '';
+          setTimeout(function () { btn.style.transition = ''; }, 420);
+        });
+      });
+    }
+  } catch (e) { /* 忽略 */ }
+
+  /* ---------- 首屏滚动视差 ---------- */
+  try {
+    var heroInner = document.querySelector('.hero-inner');
+    if (heroInner && !reduceMotion) {
+      addEventListener('scroll', function () {
+        var y = scrollY;
+        if (y < innerHeight * 1.2) {
+          heroInner.style.transform = 'translate3d(0, ' + y * 0.28 + 'px, 0)';
+          heroInner.style.opacity = Math.max(0, 1 - y / (innerHeight * 0.75));
+        }
+      }, { passive: true });
     }
   } catch (e) { /* 忽略 */ }
 
