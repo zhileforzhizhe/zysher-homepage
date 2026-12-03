@@ -39,90 +39,128 @@ ready(function () {
     if (toTop) toTop.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
   } catch (e) { /* 忽略 */ }
 
-  /* ---------- 交互粒子（鼠标推开 + 光标连线） ---------- */
+  /* ---------- 粒子背景：软光尘埃，双层景深，鼠标/触摸推斥连线，滚动漂移 ---------- */
   try {
     var cv = document.getElementById('fx');
     if (cv && !reduceMotion) {
       var ctx = cv.getContext('2d');
+      var DPR = Math.min(2, window.devicePixelRatio || 1);
       var W, H, dots = [];
-      var mx = -9999, my = -9999;
+      var mx = -9000, my = -9000;
+      var lastScrollY = scrollY;
+
+      /* 软边光点贴图（比实心圆更轻盈） */
+      var sp = document.createElement('canvas');
+      sp.width = sp.height = 48;
+      var sctx = sp.getContext('2d');
+      var grad = sctx.createRadialGradient(24, 24, 0, 24, 24, 24);
+      grad.addColorStop(0, 'rgba(26,26,26,1)');
+      grad.addColorStop(0.45, 'rgba(26,26,26,.55)');
+      grad.addColorStop(1, 'rgba(26,26,26,0)');
+      sctx.fillStyle = grad;
+      sctx.fillRect(0, 0, 48, 48);
 
       function resize() {
-        W = cv.width = innerWidth;
-        H = cv.height = innerHeight;
-        var n = Math.min(55, Math.floor(W * H / 26000));
+        W = innerWidth; H = innerHeight;
+        cv.width = W * DPR; cv.height = H * DPR;
+        cv.style.width = W + 'px'; cv.style.height = H + 'px';
+        ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+        var n = Math.max(34, Math.min(70, Math.round(W * H / 26000)));
         dots = [];
         for (var i = 0; i < n; i++) {
+          var near = Math.random() < 0.4;
           dots.push({
-            x: Math.random() * W,
-            y: Math.random() * H,
-            vx: (Math.random() - 0.5) * 0.22,
-            vy: (Math.random() - 0.5) * 0.22,
-            r: 0.8 + Math.random() * 1.6,
-            a: 0.10 + Math.random() * 0.22
+            x: Math.random() * W, y: Math.random() * H,
+            vx: (Math.random() - 0.5) * 0.18,
+            vy: (Math.random() - 0.5) * 0.18,
+            r: near ? 2.1 + Math.random() * 2.4 : 1 + Math.random() * 1.5,
+            z: near ? 1 : 0.42,
+            a: near ? 0.15 + Math.random() * 0.18 : 0.06 + Math.random() * 0.09,
+            ph: Math.random() * 6.28,
+            sp: 0.4 + Math.random() * 0.8
           });
         }
       }
 
-      addEventListener('mousemove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
-      addEventListener('mouseleave', function () { mx = -9999; my = -9999; });
+      function setPointer(x, y) { mx = x; my = y; }
+      addEventListener('mousemove', function (e) { setPointer(e.clientX, e.clientY); }, { passive: true });
+      addEventListener('mouseleave', function () { mx = my = -9000; });
+      /* 触摸：指尖同样推开粒子、牵出细线 */
+      addEventListener('touchstart', function (e) { var t = e.touches[0]; if (t) setPointer(t.clientX, t.clientY); }, { passive: true });
+      addEventListener('touchmove', function (e) { var t = e.touches[0]; if (t) setPointer(t.clientX, t.clientY); }, { passive: true });
+      addEventListener('touchend', function () { mx = my = -9000; });
+      /* 滚动时粒子像被轻轻带起（景深滞后） */
+      addEventListener('scroll', function () {
+        var dy = scrollY - lastScrollY;
+        lastScrollY = scrollY;
+        if (Math.abs(dy) < 140) {
+          for (var i = 0; i < dots.length; i++) {
+            dots[i].y += dy * dots[i].z * 0.18;
+          }
+        }
+      }, { passive: true });
 
-      var R = 130, R2 = R * R;
+      var t0 = Date.now();
       function tick() {
+        var t = (Date.now() - t0) / 1000;
         ctx.clearRect(0, 0, W, H);
-        var i, j, d, a, b, dx, dy, dist;
-        /* 粒子间连线 */
+        var i, j, d, d2, dx, dy, dist, dd, f;
+        /* 近景粒子之间的细线 */
         for (i = 0; i < dots.length; i++) {
+          d = dots[i];
+          if (d.z < 1) continue;
           for (j = i + 1; j < dots.length; j++) {
-            a = dots[i]; b = dots[j];
-            dx = a.x - b.x; dy = a.y - b.y;
+            d2 = dots[j];
+            if (d2.z < 1) continue;
+            dx = d.x - d2.x; dy = d.y - d2.y;
             dist = dx * dx + dy * dy;
-            if (dist < 10500) {
-              ctx.globalAlpha = (1 - dist / 10500) * 0.05;
+            if (dist < 11000) {
+              ctx.globalAlpha = (1 - dist / 11000) * 0.07;
               ctx.strokeStyle = '#1A1A1A';
+              ctx.lineWidth = 1;
               ctx.beginPath();
-              ctx.moveTo(a.x, a.y);
-              ctx.lineTo(b.x, b.y);
+              ctx.moveTo(d.x, d.y);
+              ctx.lineTo(d2.x, d2.y);
               ctx.stroke();
             }
           }
         }
-        /* 光标与附近粒子连线 */
+        /* 光标 / 指尖 与附近粒子的连线 */
         for (i = 0; i < dots.length; i++) {
           d = dots[i];
           dx = d.x - mx; dy = d.y - my;
           dist = dx * dx + dy * dy;
-          if (dist < 12100) {
-            var dd = Math.sqrt(dist) || 1;
-            ctx.globalAlpha = (1 - dd / 110) * 0.10;
+          if (dist < 15000) {
+            dd = Math.sqrt(dist) || 1;
+            ctx.globalAlpha = (1 - dd / 122) * 0.13 * d.z;
             ctx.strokeStyle = '#1A1A1A';
+            ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(d.x, d.y);
             ctx.lineTo(mx, my);
             ctx.stroke();
           }
         }
-        /* 更新并绘制粒子（被鼠标推开） */
+        /* 粒子本体：被推开 + 漂移 + 呼吸明暗 */
         for (i = 0; i < dots.length; i++) {
           d = dots[i];
           dx = d.x - mx; dy = d.y - my;
           dist = dx * dx + dy * dy;
-          if (dist < R2 && dist > 0.01) {
-            var dd2 = Math.sqrt(dist);
-            var force = (1 - dd2 / R) * 0.5;
-            d.x += (dx / dd2) * force;
-            d.y += (dy / dd2) * force;
+          if (dist < 14400 && dist > 0.01) {
+            dd = Math.sqrt(dist);
+            f = (1 - dd / 120) * 0.6 * d.z;
+            d.x += (dx / dd) * f;
+            d.y += (dy / dd) * f;
           }
           d.x += d.vx; d.y += d.vy;
-          if (d.x < -8) d.x = W + 8;
-          if (d.x > W + 8) d.x = -8;
-          if (d.y < -8) d.y = H + 8;
-          if (d.y > H + 8) d.y = -8;
-          ctx.globalAlpha = d.a;
-          ctx.fillStyle = '#1A1A1A';
-          ctx.beginPath();
-          ctx.arc(d.x, d.y, d.r, 0, 7);
-          ctx.fill();
+          if (d.x < -20) d.x = W + 20;
+          if (d.x > W + 20) d.x = -20;
+          if (d.y < -20) d.y = H + 20;
+          if (d.y > H + 20) d.y = -20;
+          var breathe = 0.72 + 0.28 * Math.sin(t * d.sp + d.ph);
+          var s = d.r * 6;
+          ctx.globalAlpha = d.a * breathe;
+          ctx.drawImage(sp, d.x - s / 2, d.y - s / 2, s, s);
         }
         ctx.globalAlpha = 1;
         requestAnimationFrame(tick);
@@ -150,7 +188,6 @@ ready(function () {
         ring.style.transform = 'translate(' + (rx - half) + 'px, ' + (ry - half) + 'px)';
         requestAnimationFrame(ringLoop);
       })();
-  /* ---------- 光标光圈悬停元素 ---------- */
       document.querySelectorAll('a, button, .t-card, .g-item').forEach(function (el) {
         el.addEventListener('mouseenter', function () { ring.classList.add('big'); });
         el.addEventListener('mouseleave', function () { ring.classList.remove('big'); });
@@ -170,9 +207,9 @@ ready(function () {
       (function letterLoop() {
         for (var i = 0; i < letters.length; i++) {
           var el = letters[i];
-          var d = parseFloat(el.getAttribute('data-d')) || 1;
-          var tx = nx * d * 7;
-          var ty = ny * d * 5;
+          var dd = parseFloat(el.getAttribute('data-d')) || 1;
+          var tx = nx * dd * 7;
+          var ty = ny * dd * 5;
           var m = /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(el.style.transform || '');
           var ox = m ? parseFloat(m[1]) : 0;
           var oy = m ? parseFloat(m[2]) : 0;
@@ -183,7 +220,7 @@ ready(function () {
     }
   } catch (e) { /* 忽略 */ }
 
-  /* ---------- 作品卡 3D 倾斜 + 高光跟随 ---------- */
+  /* ---------- 卡片 3D 倾斜 + 高光跟随 ---------- */
   try {
     if (finePointer && !reduceMotion) {
       document.querySelectorAll('.t-card').forEach(function (card) {
@@ -249,6 +286,49 @@ ready(function () {
         }
       }, { passive: true });
     }
+  } catch (e) { /* 忽略 */ }
+
+  /* ---------- 限高容器：超出才出现展开按钮，内容少时自动隐藏 ---------- */
+  try {
+    document.querySelectorAll('.clip[data-clip]').forEach(function (clip) {
+      var btn = clip.parentElement.querySelector('.clip-toggle');
+      var maxH = parseFloat(clip.getAttribute('data-clip')) || 300;
+      clip.style.maxHeight = maxH + 'px';
+      if (!btn) return;
+
+      function refresh() {
+        var over = clip.scrollHeight > maxH + 8;
+        if (clip.classList.contains('open')) {
+          btn.style.display = '';
+          btn.textContent = btn.getAttribute('data-collapse') || '收起';
+          /* 打开时贴合真实内容高度，收起动画才流畅 */
+          clip.style.maxHeight = (clip.scrollHeight + 40) + 'px';
+        } else {
+          btn.textContent = btn.getAttribute('data-expand') || '展开';
+          btn.style.display = over ? '' : 'none';
+        }
+        clip.classList.toggle('clipped', over && !clip.classList.contains('open'));
+      }
+
+      btn.addEventListener('click', function () {
+        if (clip.classList.contains('open')) {
+          clip.classList.remove('open');
+          clip.style.maxHeight = maxH + 'px';
+        } else {
+          clip.classList.add('open');
+          clip.style.maxHeight = (clip.scrollHeight + 40) + 'px';
+        }
+        refresh();
+      });
+
+      /* 内容尺寸变化（留言组件加载/长高）时自动重新判断 */
+      if ('ResizeObserver' in window) {
+        new ResizeObserver(refresh).observe(clip.firstElementChild || clip);
+      }
+      refresh();
+      setTimeout(refresh, 1500);
+      setTimeout(refresh, 4000);
+    });
   } catch (e) { /* 忽略 */ }
 
   /* ---------- 区块高亮 ---------- */
