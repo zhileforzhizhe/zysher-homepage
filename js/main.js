@@ -39,6 +39,54 @@ ready(function () {
     if (toTop) toTop.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
   } catch (e) { /* 忽略 */ }
 
+  /* ---------- 深浅色切换 ---------- */
+  try {
+    var rootEl = document.documentElement;
+    var themeBtn = document.getElementById('theme-btn');
+    var themeMeta = document.querySelector('meta[name="theme-color"]');
+
+    function giscusThemeUrl() {
+      return 'https://zhileforzhizhe.github.io/zysher-homepage/assets/giscus' +
+        (rootEl.classList.contains('dark') ? '-dark' : '') + '.css?v=1';
+    }
+    function syncGiscusTheme() {
+      var f = document.querySelector('.giscus-wrap iframe');
+      if (f && f.contentWindow) {
+        try {
+          f.contentWindow.postMessage({ giscus: { setConfig: { theme: giscusThemeUrl() } } }, 'https://giscus.app');
+        } catch (err) { /* 忽略 */ }
+      }
+    }
+    function applyThemeMeta() {
+      if (themeMeta) themeMeta.setAttribute('content', rootEl.classList.contains('dark') ? '#131312' : '#FAFAF7');
+    }
+
+    if (themeBtn) {
+      themeBtn.addEventListener('click', function () {
+        rootEl.classList.toggle('dark');
+        try {
+          localStorage.setItem('theme', rootEl.classList.contains('dark') ? 'dark' : 'light');
+        } catch (err) { /* 无痕模式等 */ }
+        applyThemeMeta();
+        syncGiscusTheme();
+      });
+    }
+    applyThemeMeta();
+
+    /* giscus iframe 加载完成后把主题对齐当前深浅色 */
+    var giscusWrap = document.querySelector('.giscus-wrap');
+    if (giscusWrap && 'MutationObserver' in window) {
+      var giscusHooked = false;
+      new MutationObserver(function () {
+        var f = giscusWrap.querySelector('iframe');
+        if (f && !giscusHooked) {
+          giscusHooked = true;
+          f.addEventListener('load', syncGiscusTheme);
+        }
+      }).observe(giscusWrap, { childList: true, subtree: true });
+    }
+  } catch (e) { /* 忽略 */ }
+
   /* ---------- 粒子背景：清晰实心尘埃，双层景深，鼠标/触摸推斥连线，滚动漂移 ---------- */
   try {
     var cv = document.getElementById('fx');
@@ -90,6 +138,15 @@ ready(function () {
       }, { passive: true });
 
       var t0 = Date.now();
+      /* 粒子颜色跟随深浅色主题 */
+      var inkColor = '#1A1A1A';
+      function syncInk() {
+        inkColor = document.documentElement.classList.contains('dark') ? '#E8E8E3' : '#1A1A1A';
+      }
+      syncInk();
+      if ('MutationObserver' in window) {
+        new MutationObserver(syncInk).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+      }
       function tick() {
         var t = (Date.now() - t0) / 1000;
         ctx.clearRect(0, 0, W, H);
@@ -105,7 +162,7 @@ ready(function () {
             dist = dx * dx + dy * dy;
             if (dist < 11000) {
               ctx.globalAlpha = (1 - dist / 11000) * 0.07;
-              ctx.strokeStyle = '#1A1A1A';
+              ctx.strokeStyle = inkColor;
               ctx.lineWidth = 1;
               ctx.beginPath();
               ctx.moveTo(d.x, d.y);
@@ -122,7 +179,7 @@ ready(function () {
           if (dist < 15000) {
             dd = Math.sqrt(dist) || 1;
             ctx.globalAlpha = (1 - dd / 122) * 0.13 * d.z;
-            ctx.strokeStyle = '#1A1A1A';
+            ctx.strokeStyle = inkColor;
             ctx.lineWidth = 1;
             ctx.beginPath();
             ctx.moveTo(d.x, d.y);
@@ -148,7 +205,7 @@ ready(function () {
           if (d.y > H + 20) d.y = -20;
           var breathe = 0.72 + 0.28 * Math.sin(t * d.sp + d.ph);
           ctx.globalAlpha = d.a * breathe;
-          ctx.fillStyle = '#1A1A1A';
+          ctx.fillStyle = inkColor;
           ctx.beginPath();
           ctx.arc(d.x, d.y, d.r, 0, 6.2832);
           ctx.fill();

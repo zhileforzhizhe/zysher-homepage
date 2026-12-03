@@ -1,0 +1,118 @@
+/* giscus 主题 —— 黑白灰编辑风·深色（与主站 style.css 深色模式配套） */
+main {
+  --color-prettylights-syntax-comment: #74746D;
+  --color-prettylights-syntax-constant: #A6A6A0;
+  --color-prettylights-syntax-entity: #A6A6A0;
+  --color-prettylights-syntax-storage-modifier-import: #E8E8E3;
+  --color-prettylights-syntax-entity-tag: #A6A6A0;
+  --color-prettylights-syntax-keyword: #E8E8E3;
+  --color-prettylights-syntax-string: #A6A6A0;
+  --color-prettylights-syntax-variable: #A6A6A0;
+  --color-prettylights-syntax-brackethighlighter-unmatched: #A6A6A0;
+  --color-prettylights-syntax-invalid-illegal-text: #131312;
+  --color-prettylights-syntax-invalid-illegal-bg: #A6A6A0;
+  --color-prettylights-syntax-carriage-return-text: #131312;
+  --color-prettylights-syntax-carriage-return-bg: #E8E8E3;
+  --color-prettylights-syntax-string-regexp: #A6A6A0;
+  --color-prettylights-syntax-markup-list: #A6A6A0;
+  --color-prettylights-syntax-markup-heading: #E8E8E3;
+  --color-prettylights-syntax-markup-italic: #E8E8E3;
+  --color-prettylights-syntax-markup-bold: #E8E8E3;
+  --color-prettylights-syntax-markup-deleted-text: #131312;
+  --color-prettylights-syntax-markup-deleted-bg: #A6A6A0;
+  --color-prettylights-syntax-markup-inserted-text: #E8E8E3;
+  --color-prettylights-syntax-markup-inserted-bg: #1E1E1C;
+  --color-prettylights-syntax-markup-changed-text: #A6A6A0;
+  --color-prettylights-syntax-markup-changed-bg: #1E1E1C;
+  --color-prettylights-syntax-markup-ignored-text: #1E1E1C;
+  --color-prettylights-syntax-markup-ignored-bg: #A6A6A0;
+  --color-prettylights-syntax-meta-diff-range: #A6A6A0;
+  --color-prettylights-syntax-brackethighlighter-angle: #74746D;
+  --color-prettylights-syntax-sublimelinter-gutter-mark: #74746D;
+  --color-prettylights-syntax-constant-other-reference-link: #A6A6A0;
+  --color-btn-text: #E8E8E3;
+  --color-btn-bg: #1B1B19;
+  --color-btn-border: rgba(232, 232, 227, .18);
+  --color-btn-shadow: none;
+  --color-btn-inset-shadow: none;
+  --color-btn-hover-bg: #242422;
+  --color-btn-hover-border: rgba(232, 232, 227, .25);
+  --color-btn-active-bg: #2A2A27;
+  --color-btn-active-border: rgba(232, 232, 227, .25);
+  --color-btn-selected-bg: #242422;
+  --color-btn-primary-text: #131312;
+  --color-btn-primary-bg: #E8E8E3;
+  --color-btn-primary-border: #E8E8E3;
+  --color-btn-primary-shadow: none;
+  --color-btn-primary-inset-shadow: none;
+  --color-btn-primary-hover-bg: #FFFFFF;
+  --color-btn-primary-hover-border: #FFFFFF;
+  --color-btn-primary-selected-bg: #FFFFFF;
+  --color-btn-primary-selected-shadow: none;
+  --color-btn-primary-disabled-text: rgba(19, 19, 18, .8);
+  --color-btn-primary-disabled-bg: #74746D;
+  --color-btn-primary-disabled-border: #74746D;
+  --color-action-list-item-default-hover-bg: rgba(232, 232, 227, .05);
+  --color-segmented-control-bg: #1B1B19;
+  --color-segmented-control-button-bg: #242422;
+  --color-segmented-control-button-selected-border: #A6A6A0;
+  --color-fg-default: #E8E8E3;
+  --color-fg-muted: #A6A6A0;
+  --color-fg-subtle: #74746D;
+  --color-canvas-default: transparent;
+  --color-canvas-overlay: #191918;
+  --color-canvas-inset: #131312;
+  --color-canvas-subtle: #1E1E1C;
+  --color-border-default: #2B2B27;
+  --color-border-muted: #2B2B27;
+  --color-neutral-muted: rgba(166, 166, 160, .22);
+  --color-accent-fg: #E8E8E3;
+  --color-accent-emphasis: #E8E8E3;
+  --color-accent-muted: rgba(232, 232, 227, .28);
+  --color-accent-subtle: #1E1E1C;
+  --color-success-fg: #E8E8E3;
+  --color-attention-fg: #A6A6A0;
+  --color-attention-muted: rgba(116, 116, 109, .4);
+  --color-attention-subtle: #1E1E1C;
+  --color-danger-fg: #C98A90;
+  --color-danger-muted: rgba(201, 138, 144, .35);
+  --color-danger-subtle: #2A1D1E;
+  --color-primer-shadow-inset: inset 0 0 0 1px #2B2B27;
+  --color-scale-gray-1: #2B2B27;
+  --color-scale-blue-1: #242422;
+
+  --color-social-reaction-bg-hover: var(--color-scale-gray-1);
+  --color-social-reaction-bg-reacted-hover: var(--color-scale-blue-1);
+}
+
+main .pagination-loader-container {
+  background-image: url("https://github.com/images/modules/pulls/progressive-disclosure-line.svg");
+}
+
+main .gsc-loading-image {
+  background-image: url("https://github.githubassets.com/images/mona-loading-default.gif");
+}
+
+body, main {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+}
+
+body {
+  background-color: transparent;
+  color-scheme: dark;
+}
+
+/* 直角，与主站编辑风一致 */
+main .btn,
+main .Box,
+main .dropdown-menu,
+main .SelectMenu,
+main textarea,
+main input {
+  border-radius: 0 !important;
+}
+
+/* 链接下划线更轻 */
+main a {
+  text-decoration-color: rgba(232, 232, 227, .25);
+}
