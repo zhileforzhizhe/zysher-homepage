@@ -150,8 +150,8 @@ ready(function () {
         ring.style.transform = 'translate(' + (rx - half) + 'px, ' + (ry - half) + 'px)';
         requestAnimationFrame(ringLoop);
       })();
-      /* 悬停可交互元素时放大反色 */
-      document.querySelectorAll('a, button, .work-card').forEach(function (el) {
+  /* ---------- 光标光圈悬停元素 ---------- */
+      document.querySelectorAll('a, button, .t-card, .g-item').forEach(function (el) {
         el.addEventListener('mouseenter', function () { ring.classList.add('big'); });
         el.addEventListener('mouseleave', function () { ring.classList.remove('big'); });
       });
@@ -186,7 +186,7 @@ ready(function () {
   /* ---------- 作品卡 3D 倾斜 + 高光跟随 ---------- */
   try {
     if (finePointer && !reduceMotion) {
-      document.querySelectorAll('.work-card').forEach(function (card) {
+      document.querySelectorAll('.t-card').forEach(function (card) {
         card.addEventListener('mousemove', function (e) {
           var r = card.getBoundingClientRect();
           var px = (e.clientX - r.left) / r.width - 0.5;
@@ -219,6 +219,20 @@ ready(function () {
           btn.style.transform = '';
           setTimeout(function () { btn.style.transition = ''; }, 420);
         });
+      });
+    }
+  } catch (e) { /* 忽略 */ }
+
+  /* ---------- 点击涟漪 ---------- */
+  try {
+    if (!reduceMotion) {
+      document.addEventListener('click', function (e) {
+        var r = document.createElement('span');
+        r.className = 'ripple';
+        r.style.left = e.clientX + 'px';
+        r.style.top = e.clientY + 'px';
+        document.body.appendChild(r);
+        setTimeout(function () { r.remove(); }, 720);
       });
     }
   } catch (e) { /* 忽略 */ }
