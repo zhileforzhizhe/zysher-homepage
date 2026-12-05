@@ -311,7 +311,7 @@ html.dark .video-card::after {
 .g-item { position: relative; }
 .g-ph {
   display: flex; align-items: center; justify-content: center;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 3 / 2;
   background: var(--panel);
   color: var(--faint);
   overflow: hidden;
@@ -326,6 +326,15 @@ html.dark .video-card::after {
   margin-top: 10px;
 }
 .gallery-note { margin-top: 30px; font-family: var(--mono); font-size: 13px; color: var(--faint); }
+.gallery-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 26px; padding: 10px 20px;
+  border: 1px solid var(--line); border-radius: 999px;
+  color: var(--sub);
+  font-family: var(--mono); font-size: 13px; letter-spacing: .1em;
+  transition: border-color .25s, color .25s, transform .25s;
+}
+.gallery-link:hover { border-color: var(--ink); color: var(--ink); transform: translateY(-2px); }
 
 /* ================= 小站（列表） ================= */
 .sites-list { border-top: 1px solid var(--line); }
